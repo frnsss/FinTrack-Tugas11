@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinTrack - Personal Finance</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+<div id="toast" class="toast" role="status"></div>
+
+<section id="authView" class="auth-shell">
+    <div class="auth-intro">
+        <div class="brand brand-large"><span class="brand-mark">F</span><span>FinTrack</span></div>
+        <div class="auth-intro-copy">
+            <p class="eyebrow">PERSONAL FINANCE MANAGEMENT</p>
+            <h1>Manage your money, one step at a time.</h1>
+            <p>Catat pemasukan dan pengeluaran, atur anggaran, dan pahami kondisi keuanganmu dengan lebih mudah.</p>
+        </div>
+        <div class="auth-note">Sederhana untuk digunakan. Jelas untuk dipantau.</div>
+    </div>
+
+    <div class="auth-card-wrap">
+        <div class="auth-card">
+            <div id="loginPanel">
+                <p class="eyebrow">SELAMAT DATANG KEMBALI</p>
+                <h2>Login ke FinTrack</h2>
+                <p class="muted">Masuk untuk melihat ringkasan keuanganmu.</p>
+                <form id="loginForm" class="form-stack">
+                    <label>Email<input type="email" id="loginEmail" placeholder="nama@email.com" required autocomplete="email"></label>
+                    <label>Password<input type="password" id="loginPassword" placeholder="Masukkan password" required autocomplete="current-password"></label>
+                    <button class="btn btn-primary btn-full" type="submit">Login</button>
+                </form>
+                <p class="auth-switch">Belum punya akun? <button type="button" class="text-button" id="showRegister">Daftar sekarang</button></p>
+            </div>
+
+            <div id="registerPanel" hidden>
+                <p class="eyebrow">MULAI MENGELOLA KEUANGAN</p>
+                <h2>Buat akun baru</h2>
+                <p class="muted">Isi data berikut untuk mulai menggunakan FinTrack.</p>
+                <form id="registerForm" class="form-stack">
+                    <label>Nama lengkap<input type="text" id="registerName" placeholder="Nama lengkap" required minlength="2"></label>
+                    <label>Email<input type="email" id="registerEmail" placeholder="nama@email.com" required></label>
+                    <label>Password<input type="password" id="registerPassword" placeholder="Minimal 8 karakter" required minlength="8"></label>
+                    <button class="btn btn-primary btn-full" type="submit">Buat akun</button>
+                </form>
+                <p class="auth-switch">Sudah punya akun? <button type="button" class="text-button" id="showLogin">Login</button></p>
+            </div>
+        </div>
+        <p class="auth-footer">FinTrack · VarioNugas</p>
+    </div>
+</section>
+
+<div id="appView" class="app-shell" hidden>
+    <aside class="sidebar" id="sidebar">
+        <div class="brand"><span class="brand-mark">F</span><span>FinTrack</span></div>
+        <div class="side-caption">MENU UTAMA</div>
+        <nav class="side-nav">
+            <button class="nav-link active" data-page="dashboard"><span class="nav-icon">⌂</span>Beranda</button>
+            <button class="nav-link" data-page="transactions"><span class="nav-icon">↕</span>Pencatatan Uang</button>
+            <button class="nav-link" data-page="categories"><span class="nav-icon">▦</span>Kategori</button>
+            <button class="nav-link" data-page="budgets"><span class="nav-icon">◷</span>Anggaran</button>
+            <button class="nav-link" data-page="reports"><span class="nav-icon">▥</span>Laporan</button>
+        </nav>
+        <div class="sidebar-bottom">
+            <button class="nav-link" data-page="profile"><span class="nav-icon">○</span>Profil</button>
+            <button class="nav-link logout-link" id="logoutButton"><span class="nav-icon">↪</span>Keluar</button>
+            <div class="sidebar-version">FinTrack v1.0 · Python Flask</div>
+        </div>
+    </aside>
+
+    <main class="main-area">
+        <header class="topbar">
+            <button id="mobileMenu" class="mobile-menu" aria-label="Buka menu">☰</button>
+            <div><p class="topbar-kicker">PERSONAL FINANCE</p><div class="topbar-title" id="topbarTitle">Beranda</div></div>
+            <div class="user-chip"><div class="avatar" id="userAvatar">U</div><div><strong id="userName">Pengguna</strong><small>Personal Account</small></div></div>
+        </header>
+
+        <div class="content-area">
+            <section class="page" id="page-dashboard">
+                <div class="page-heading"><div><p class="eyebrow">RINGKASAN KEUANGAN</p><h1>Beranda</h1><p class="muted">Pantau kondisi keuanganmu hari ini.</p></div></div>
+                <div class="stats-grid">
+                    <article class="stat-card balance-card"><div class="stat-top"><span>Total Saldo</span><span class="stat-symbol">Rp</span></div><strong id="totalBalance">Rp0</strong><small>Akumulasi pemasukan dikurangi pengeluaran</small></article>
+                    <article class="stat-card"><div class="stat-top"><span>Pemasukan Bulan Ini</span><span class="stat-symbol income-symbol">↗</span></div><strong id="monthlyIncome">Rp0</strong><small class="positive-text">Total uang masuk</small></article>
+                    <article class="stat-card"><div class="stat-top"><span>Pengeluaran Bulan Ini</span><span class="stat-symbol expense-symbol">↘</span></div><strong id="monthlyExpenses">Rp0</strong><small class="negative-text">Total uang keluar</small></article>
+                </div>
+                <div class="dashboard-grid">
+                    <section class="panel">
+                        <div class="panel-heading"><div><h3>Arus Kas Bulan Ini</h3><p class="muted">Perbandingan pemasukan dan pengeluaran</p></div><span class="soft-label" id="currentMonthLabel"></span></div>
+                        <div class="cashflow-summary">
+                            <div><span class="muted">Selisih bulan ini</span><strong id="monthlyNet">Rp0</strong></div>
+                            <div class="cashflow-bars">
+                                <div class="bar-row"><span>Pemasukan</span><div class="bar-track"><div id="incomeBar" class="bar-fill income-fill"></div></div><b id="incomeBarValue">Rp0</b></div>
+                                <div class="bar-row"><span>Pengeluaran</span><div class="bar-track"><div id="expenseBar" class="bar-fill expense-fill"></div></div><b id="expenseBarValue">Rp0</b></div>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="panel">
+                        <div class="panel-heading"><div><h3>Ringkasan Anggaran</h3><p class="muted">Penggunaan anggaran bulan ini</p></div><button class="text-button" data-goto="budgets">Lihat semua</button></div>
+                        <div id="dashboardBudgets" class="budget-mini-list"><div class="empty-state">Belum ada anggaran.</div></div>
+                    </section>
+                </div>
+                <section class="panel recent-panel">
+                    <div class="panel-heading"><div><h3>Transaksi Terbaru</h3><p class="muted">Aktivitas keuangan terakhir</p></div><button class="text-button" data-goto="transactions">Lihat semua</button></div>
+                    <div class="table-wrap"><table><thead><tr><th>Deskripsi</th><th>Kategori</th><th>Tanggal</th><th>Jenis</th><th class="align-right">Nominal</th></tr></thead><tbody id="recentTransactions"><tr><td colspan="5" class="empty-cell">Belum ada transaksi.</td></tr></tbody></table></div>
+                </section>
+            </section>
+
+            <section class="page" id="page-transactions" hidden>
+                <div class="page-heading page-heading-row"><div><p class="eyebrow">CATATAN KEUANGAN</p><h1>Pencatatan Uang</h1><p class="muted">Kelola semua pemasukan dan pengeluaranmu.</p></div><button class="btn btn-primary" id="addTransactionButton">＋ Tambah Transaksi</button></div>
+                <section class="panel">
+                    <div class="filter-row"><input type="search" id="transactionSearch" placeholder="Cari deskripsi transaksi..."><select id="transactionTypeFilter"><option value="all">Semua jenis</option><option value="income">Pemasukan</option><option value="expense">Pengeluaran</option></select></div>
+                    <div class="table-wrap"><table><thead><tr><th>Deskripsi</th><th>Kategori</th><th>Tanggal</th><th>Jenis</th><th class="align-right">Nominal</th><th>Aksi</th></tr></thead><tbody id="transactionRows"><tr><td colspan="6" class="empty-cell">Memuat transaksi...</td></tr></tbody></table></div>
+                </section>
+            </section>
+
+            <section class="page" id="page-categories" hidden>
+                <div class="page-heading page-heading-row"><div><p class="eyebrow">PENGELOMPOKAN TRANSAKSI</p><h1>Kategori</h1><p class="muted">Atur kategori pemasukan dan pengeluaran.</p></div><button class="btn btn-primary" id="addCategoryButton">＋ Tambah Kategori</button></div>
+                <div class="two-column">
+                    <section class="panel"><div class="panel-heading"><h3>Kategori Pemasukan</h3><span class="count-pill" id="incomeCategoryCount">0</span></div><div id="incomeCategories" class="category-list"></div></section>
+                    <section class="panel"><div class="panel-heading"><h3>Kategori Pengeluaran</h3><span class="count-pill" id="expenseCategoryCount">0</span></div><div id="expenseCategories" class="category-list"></div></section>
+                </div>
+            </section>
+
+            <section class="page" id="page-budgets" hidden>
+                <div class="page-heading page-heading-row"><div><p class="eyebrow">PERENCANAAN KEUANGAN</p><h1>Anggaran</h1><p class="muted">Tetapkan batas pengeluaran untuk setiap kategori.</p></div><button class="btn btn-primary" id="addBudgetButton">＋ Tambah Anggaran</button></div>
+                <section class="panel"><div class="panel-heading"><div><h3>Anggaran Bulanan</h3><p class="muted">Pantau pemakaian anggaran per kategori.</p></div><input type="month" id="budgetMonth"></div><div id="budgetList" class="budget-list"></div></section>
+            </section>
+
+            <section class="page" id="page-reports" hidden>
+                <div class="page-heading"><div><p class="eyebrow">ANALISIS KEUANGAN</p><h1>Laporan Pengeluaran</h1><p class="muted">Lihat distribusi pengeluaran berdasarkan kategori.</p></div></div>
+                <section class="panel"><div class="panel-heading"><div><h3>Analisis per Kategori</h3><p class="muted">Total pengeluaran pada bulan terpilih.</p></div><input type="month" id="reportMonth"></div><div id="reportList" class="report-list"></div></section>
+            </section>
+
+            <section class="page" id="page-profile" hidden>
+                <div class="page-heading"><div><p class="eyebrow">AKUN PENGGUNA</p><h1>Profil</h1><p class="muted">Perbarui informasi akunmu.</p></div></div>
+                <section class="panel profile-panel"><form id="profileForm" class="form-stack profile-form"><label>Nama lengkap<input id="profileName" type="text" required minlength="2"></label><label>Email<input id="profileEmail" type="email" required></label><button class="btn btn-primary" type="submit">Simpan Perubahan</button></form></section>
+            </section>
+        </div>
+    </main>
+</div>
+
+<div id="transactionModal" class="modal-backdrop" hidden><div class="modal-card">
+    <div class="modal-heading"><div><p class="eyebrow">CATAT KEUANGAN</p><h2 id="transactionModalTitle">Tambah Transaksi</h2></div><button class="icon-button" data-close="transactionModal">×</button></div>
+    <form id="transactionForm" class="form-stack">
+        <label>Jenis transaksi<select id="transactionType" required><option value="expense">Pengeluaran</option><option value="income">Pemasukan</option></select></label>
+        <label>Kategori<select id="transactionCategory" required></select></label>
+        <label>Deskripsi<input id="transactionDescription" type="text" maxlength="160" required placeholder="Contoh: Makan siang"></label>
+        <div class="form-two"><label>Nominal (Rp)<input id="transactionAmount" type="number" min="1" step="1" required placeholder="50000"></label><label>Tanggal<input id="transactionDate" type="date" required></label></div>
+        <div class="modal-actions"><button type="button" class="btn btn-light" data-close="transactionModal">Batal</button><button type="submit" class="btn btn-primary">Simpan Transaksi</button></div>
+    </form>
+</div></div>
+
+<div id="categoryModal" class="modal-backdrop" hidden><div class="modal-card modal-small">
+    <div class="modal-heading"><div><p class="eyebrow">PENGELOLAAN KATEGORI</p><h2 id="categoryModalTitle">Tambah Kategori</h2></div><button class="icon-button" data-close="categoryModal">×</button></div>
+    <form id="categoryForm" class="form-stack">
+        <label>Nama kategori<input id="categoryName" type="text" required maxlength="50" placeholder="Contoh: Pendidikan"></label>
+        <label>Jenis kategori<select id="categoryType"><option value="expense">Pengeluaran</option><option value="income">Pemasukan</option></select></label>
+        <div class="modal-actions"><button type="button" class="btn btn-light" data-close="categoryModal">Batal</button><button type="submit" class="btn btn-primary">Simpan</button></div>
+    </form>
+</div></div>
+
+<div id="budgetModal" class="modal-backdrop" hidden><div class="modal-card modal-small">
+    <div class="modal-heading"><div><p class="eyebrow">PERENCANAAN KEUANGAN</p><h2 id="budgetModalTitle">Tambah Anggaran</h2></div><button class="icon-button" data-close="budgetModal">×</button></div>
+    <form id="budgetForm" class="form-stack">
+        <label>Kategori pengeluaran<select id="budgetCategory" required></select></label>
+        <label>Batas anggaran (Rp)<input id="budgetAmount" type="number" min="1" step="1" required placeholder="1000000"></label>
+        <label>Periode<input id="budgetPeriod" type="month" required></label>
+        <div class="modal-actions"><button type="button" class="btn btn-light" data-close="budgetModal">Batal</button><button type="submit" class="btn btn-primary">Simpan Anggaran</button></div>
+    </form>
+</div></div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
